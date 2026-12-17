@@ -55,7 +55,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git clone --depth 1 --recursive --shallow-submodules https://github.com/theos/theos.git theos
-          ./theos/bin/install-sdk latest
+          # Must match the SDK version pinned in Build.common.mk (patched SDK with private frameworks).
+          ./theos/bin/install-sdk iPhoneOS16.5
 
       - name: Install Theos build dependencies
         run: brew install make ldid xz

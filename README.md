@@ -26,7 +26,7 @@ Theos needs macOS or Linux to compile, and this PC is Windows without WSL — so
    - `Build (rootless)` → `gmake clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless`
    - `Build (rootful)` → `gmake clean package FINALPACKAGE=1`
 
-   Each job clones `https://github.com/theos/theos.git` (cached between runs), installs the latest iOS SDK with Theos' own `install-sdk` script, installs `make`, `ldid` and `xz` with Homebrew, and compiles for `arm64` + `arm64e` using Xcode's toolchain.
+   Each job clones `https://github.com/theos/theos.git` (cached between runs), installs the patched `iPhoneOS16.5.sdk` with Theos' own `install-sdk iPhoneOS16.5` script, installs `make`, `ldid` and `xz` with Homebrew, and compiles for `arm64` + `arm64e` using Xcode's toolchain. The SDK version is pinned in `Build.common.mk` (`TARGET = iphone:clang:16.5:...`) so Theos doesn't pick Xcode's newer SDK, which lacks private frameworks like `Preferences.framework`.
 4. Open the finished run and download the `.deb` from **Artifacts**:
    - `StarterTweak-rootless` → `com.wyrick.startertweak_0.1.0_iphoneos-arm64.deb`
    - `StarterTweak-rootful` → `com.wyrick.startertweak_0.1.0_iphoneos-arm.deb`
@@ -134,11 +134,12 @@ Ideas for next steps:
 
 - GitHub Actions installs its own Theos + SDK on the runner; it does not use this Windows folder.
 - If you later install **WSL 2 + Ubuntu** and run the [Theos Linux installer](https://theos.dev/docs/installation-linux), you could also build locally with `make package` / `make package THEOS_PACKAGE_SCHEME=rootless`.
-- The SDK is not installed in the Windows clone (the runner downloads the latest one through `theos/bin/install-sdk`).
+- The SDK is not installed in the Windows clone (the runner downloads `iPhoneOS16.5.sdk` through `theos/bin/install-sdk`).
 
 ## Troubleshooting
 
-- **Workflow fails downloading the SDK:** `install-sdk latest` asks the GitHub API for the newest SDK release; the workflow passes `GITHUB_TOKEN` to avoid rate limits. Re-run the job if it was a transient error.
+- **Workflow fails downloading the SDK:** `install-sdk iPhoneOS16.5` asks the GitHub API for the SDK release assets; the workflow passes `GITHUB_TOKEN` to avoid rate limits. Re-run the job if it was a transient error. To move to a newer patched SDK later, change `16.5` in both `Build.common.mk` and the workflow, then bump the cache key.
+- **`ld: framework 'Preferences' not found`:** Theos picked an SDK without private frameworks. Keep the SDK version pinned in `TARGET` (not `latest`).
 - **Alert doesn't appear:** make sure the tweak is enabled in Settings, wait ~3 seconds after a respring, or respring manually. Check the **Enabled** switch and try a non-empty message. Crash logs are in the Settings app's Analytics Data / Console.
 - **Make sure you installed the right .deb for your jailbreak type** (see the table above).
 - **Updating Theos later:** bump the cache key in `.github/workflows/build.yml`, or run the workflow with a cleared cache.
