@@ -22,11 +22,11 @@ Theos needs macOS or Linux to compile, and this PC is Windows without WSL — so
    git push -u origin main
    ```
 
-3. Open the repo's **Actions** tab. The **Build** workflow runs two jobs:
-   - `Build (rootless)` → `gmake clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless`
-   - `Build (rootful)` → `gmake clean package FINALPACKAGE=1`
+3. Open the repo's **Actions** tab. The **Build** workflow runs one macOS job that builds both variants in turn:
+   - rootless → `gmake clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless`
+   - rootful → `gmake clean package FINALPACKAGE=1`
 
-   Each job clones `https://github.com/theos/theos.git` (cached between runs), installs the patched `iPhoneOS16.5.sdk` with Theos' own `install-sdk iPhoneOS16.5` script, installs `make`, `ldid` and `xz` with Homebrew, and compiles for `arm64` + `arm64e` using Xcode's toolchain. The SDK version is pinned in `Build.common.mk` (`TARGET = iphone:clang:16.5:...`) so Theos doesn't pick Xcode's newer SDK, which lacks private frameworks like `Preferences.framework`.
+   The job clones `https://github.com/theos/theos.git` (cached between runs), installs the patched `iPhoneOS16.5.sdk` with Theos' own `install-sdk iPhoneOS16.5` script, installs `make`, `ldid` and `xz` with Homebrew, and compiles for `arm64` + `arm64e` using Xcode's toolchain. The SDK version is pinned in `Build.common.mk` (`TARGET = iphone:clang:16.5:...`) so Theos doesn't pick Xcode's newer SDK, which lacks private frameworks like `Preferences.framework`. Building both on a single runner avoids needing two (sometimes busy) macOS runners at once.
 4. Open the finished run and download the `.deb` from **Artifacts**:
    - `StarterTweak-rootless` → `com.wyrick.startertweak_0.1.0_iphoneos-arm64.deb`
    - `StarterTweak-rootful` → `com.wyrick.startertweak_0.1.0_iphoneos-arm.deb`

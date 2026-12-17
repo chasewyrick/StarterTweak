@@ -5,6 +5,8 @@ name: Build
 #
 # Nothing needs to be installed on your Windows PC: GitHub's macOS runners
 # provide Xcode's toolchain, which Theos uses to build for arm64 + arm64e.
+# Both variants are built one after another on a single runner, so only one
+# (sometimes busy) macOS runner is needed per run.
 
 on:
   push:
@@ -27,16 +29,8 @@ env:
 
 jobs:
   build:
-    name: Build (${{ matrix.name }})
+    name: Build rootless + rootful .debs
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: rootless
-            package_scheme: rootless
-          - name: rootful
-            package_scheme: ""
 
     steps:
       - name: Checkout
@@ -62,18 +56,23 @@ jobs:
         run: brew install make ldid xz
 
       - name: Build rootless package
-        if: matrix.package_scheme == 'rootless'
         run: gmake clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
-      - name: Build rootful package
-        if: matrix.package_scheme != 'rootless'
-        run: gmake clean package FINALPACKAGE=1
-
-      - name: Upload .deb
+      - name: Upload rootless .deb
         uses: actions/upload-artifact@v4
         with:
-          name: StarterTweak-${{ matrix.name }}
-          path: packages/*.deb
+          name: StarterTweak-rootless
+          path: packages/*_iphoneos-arm64.deb
+          if-no-files-found: error
+
+      - name: Build rootful package
+        run: gmake clean package FINALPACKAGE=1
+
+      - name: Upload rootful .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: StarterTweak-rootful
+          path: packages/*_iphoneos-arm.deb
           if-no-files-found: error
 
   release:
