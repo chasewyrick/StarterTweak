@@ -72,15 +72,24 @@ static void preferencesChanged(CFNotificationCenterRef center, void *observer, C
 static UIWindow *gAlertWindow = nil;
 
 static UIViewController *topViewController(void) {
+    // Collect windows from every connected scene (UIApplication.windows is deprecated on iOS 15+,
+    // and Theos compiles tweaks with deprecation warnings treated as errors).
+    NSMutableArray<UIWindow *> *windows = [NSMutableArray array];
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]]) {
+            [windows addObjectsFromArray:((UIWindowScene *)scene).windows];
+        }
+    }
+
     UIWindow *keyWindow = nil;
-    for (UIWindow *window in UIApplication.sharedApplication.windows) {
+    for (UIWindow *window in windows) {
         if (window.isKeyWindow) {
             keyWindow = window;
             break;
         }
     }
     if (keyWindow == nil) {
-        keyWindow = UIApplication.sharedApplication.windows.firstObject;
+        keyWindow = windows.firstObject;
     }
 
     UIViewController *controller = keyWindow.rootViewController;
