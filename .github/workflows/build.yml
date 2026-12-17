@@ -1,0 +1,97 @@
+name: Build
+
+# Builds a rootless AND a rootful .deb in the cloud on every push / PR.
+# Pushing a tag like v0.1.0 also attaches both .deb files to a GitHub Release.
+#
+# Nothing needs to be installed on your Windows PC: GitHub's macOS runners
+# provide Xcode's toolchain, which Theos uses to build for arm64 + arm64e.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  THEOS: ${{ github.workspace }}/theos
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: rootless
+            package_scheme: rootless
+          - name: rootful
+            package_scheme: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore Theos + iOS SDK cache
+        id: theos-cache
+        uses: actions/cache@v4
+        with:
+          path: theos
+          key: theos-${{ runner.os }}-${{ runner.arch }}-v1
+
+      - name: Install Theos (https://github.com/theos/theos)
+        if: steps.theos-cache.outputs.cache-hit != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/theos/theos.git theos
+          ./theos/bin/install-sdk latest
+
+      - name: Install Theos build dependencies
+        run: brew install make ldid xz
+
+      - name: Build rootless package
+        if: matrix.package_scheme == 'rootless'
+        run: gmake clean package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: Build rootful package
+        if: matrix.package_scheme != 'rootless'
+        run: gmake clean package FINALPACKAGE=1
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: StarterTweak-${{ matrix.name }}
+          path: packages/*.deb
+          if-no-files-found: error
+
+  release:
+    name: Attach .debs to GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built packages
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" artifacts/*.deb --repo "$GITHUB_REPOSITORY" --title "StarterTweak $TAG" --generate-notes

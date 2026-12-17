@@ -1,0 +1,9 @@
+Package: com.wyrick.startertweak
+Name: StarterTweak
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: A starter jailbreak tweak built with Theos. Shows a customizable welcome alert after every respring.
+Maintainer: Chase Wyrick
+Author: Chase Wyrick
+Section: Tweaks
+Depends: firmware (>= 14.0), mobilesubstrate (>= 0.9.5000), preferenceloader (>= 2.2.3)

@@ -1,0 +1,3 @@
+# Keep Makefiles, plists and sources LF so Theos on Linux/macOS builds cleanly.
+* text=auto eol=lf
+*.png binary

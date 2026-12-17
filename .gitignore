@@ -1,0 +1,8 @@
+# Theos build output
+.theos/
+packages/
+*.deb
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

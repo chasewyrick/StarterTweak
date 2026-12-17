@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>title</key>
+	<string>StarterTweak</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Shows a welcome alert after every respring.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>Enabled</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>defaults</key>
+			<string>com.wyrick.startertweak</string>
+			<key>default</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.wyrick.startertweak/preferences.changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTextFieldCell</string>
+			<key>label</key>
+			<string>Message</string>
+			<key>key</key>
+			<string>message</string>
+			<key>defaults</key>
+			<string>com.wyrick.startertweak</string>
+			<key>default</key>
+			<string>Hello from StarterTweak!</string>
+			<key>placeholder</key>
+			<string>Message shown after respring</string>
+			<key>PostNotification</key>
+			<string>com.wyrick.startertweak/preferences.changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Changes are saved automatically. Respring to see the new message.</string>
+		</dict>
+	</array>
+</dict>
+</plist>
